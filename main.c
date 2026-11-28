@@ -110,19 +110,93 @@ int classificarAmostra(const Amostra *a, const Ensaio *ensaio){
     float temp;
     float vib;
 
-    rot =(a-> rpm - ensaio-> rpmNominal) / ensaio-> rpmNominal * 100;
-    temp = 0.9 * (ensaio-> tempLimite);
-    vib = 0.8 *( ensaio -> vibLimite);
+    rot =(a-> rpm - ensaio-> rpmNominal) / ensaio-> rpmNominal * 100;  //calcula o desvio de rotação.
+    temp = 0.9 * (ensaio-> tempLimite); //adiquirindo valores para as comparações de 90% da temperatura limite
+    vib = 0.8 *( ensaio -> vibLimite);  // 80% da vibração limite
 
         if(a-> temperatura >= ensaio-> tempLimite || a ->vibracao >= ensaio->vibLimite || rot >= 10 || rot <= -10){
         return 2;
-        }
+        
+        }else{
         if( a-> temperatura >= temp || a-> vibracao >= vib || rot >= 5 || rot <= -5){
             return 1;
         }else{
             return 0;
         }
-    }
+        }
+} // Comparando os dados que estão na struct amostra com os dados da struct ensaio
+
+void calcularResumo(const Ensaio *ensaio, Resumo *resumo){
+     if(ensaio-> quantidade <= 0){
+            printf("Não é possível gerar resumo.");
+            return;
+        }//Averiguando se a quantidade for negativa ou nula
+
+    float temp = 0,tempm = 0;
+    float tempmin = ensaio->amostras[0].temperatura; //Inicializando o primeiro valor das amostras para comparar com as seguintes
+    float tempmax = ensaio->amostras[0].temperatura;
+    float rot = 0, rotm = 0;
+    float rotmin = ensaio->amostras[0].rpm;
+    float rotmax = ensaio->amostras[0].rpm;
+    float vib = 0, vibm = 0;
+    float vibmin = ensaio->amostras[0].vibracao;
+    float vibmax = ensaio->amostras[0].vibracao;
+    int norm = 0, aten = 0, critic = 0;
+
+        for(int i = 0; i< ensaio->quantidade; i++ ){
+            int classe = classificarAmostra(&ensaio->amostras[i],ensaio);
+            rot += ensaio->amostras[i].rpm;
+
+                if(rotmin >= ensaio->amostras[i].rpm){
+                    rotmin = ensaio->amostras[i].rpm;
+                }
+                if(rotmax <= ensaio->amostras[i].rpm){
+                    rotmax = ensaio->amostras[i].rpm;
+                }
+            temp += ensaio->amostras[i].temperatura;
+                 if(tempmin >= ensaio->amostras[i].temperatura){
+                    tempmin = ensaio->amostras[i].temperatura;
+                }
+                if(tempmax <= ensaio->amostras[i].temperatura){
+                    tempmax = ensaio->amostras[i].temperatura;
+                }
+            vib += ensaio->amostras[i].vibracao;
+            if(vibmin >= ensaio->amostras[i].vibracao){
+                    vibmin = ensaio->amostras[i].vibracao;
+                }
+                if(vibmax <= ensaio->amostras[i].vibracao){
+                    vibmax = ensaio->amostras[i].vibracao;
+                }
+            if(classe == 0){
+                norm++;
+            }else{
+                if(classe == 1){
+                    aten++;
+                }else{
+                    critic++;
+                }
+            }
+                } //Somatório de todos os dados e aquisição de pontos extremos.
+           
+            rotm = rot/ensaio->quantidade;
+            tempm = temp/ensaio->quantidade;
+            vibm = vib/ensaio->quantidade;
+            // Aquisição das médias
+    resumo->medias[0]= rotm;
+    resumo->medias[1]= tempm;
+    resumo->medias[2]= vibm;
+    resumo->extremos[0][0] = rotmax;
+    resumo->extremos[0][1] = rotmin;
+    resumo->extremos[1][0] = tempmax;
+    resumo->extremos[1][1] = tempmin;
+    resumo->extremos[2][0] = vibmax;
+    resumo->extremos[2][1] = vibmin;
+    resumo->contagem[0] = norm;
+    resumo->contagem[1] = aten;
+    resumo->contagem[2] = critic;
+    // Posicionanndo os valores na struct resumo. 
+}
+
 
        
 
