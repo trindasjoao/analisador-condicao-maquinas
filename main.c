@@ -105,3 +105,26 @@ int carregarEnsaio(const char *nomeArquivo, Ensaio *ensaio){
     return 1;
 
 }
+int classificarAmostra(const Amostra *a, const Ensaio *ensaio){
+    float rot;
+    float temp;
+    float vib;
+
+    rot =(a-> rpm - ensaio-> rpmNominal) / ensaio-> rpmNominal * 100;
+    temp = 0.9 * (ensaio-> tempLimite);
+    vib = 0.8 *( ensaio -> vibLimite);
+
+        if(a-> temperatura >= ensaio-> tempLimite || a ->vibracao >= ensaio->vibLimite || rot >= 10 || rot <= -10){
+        return 2;
+        }
+        if( a-> temperatura >= temp || a-> vibracao >= vib || rot >= 5 || rot <= -5){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
+
+       
+
+
+
