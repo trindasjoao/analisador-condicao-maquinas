@@ -40,6 +40,7 @@ int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio,
 void liberarEnsaio(Ensaio *ensaio);
 
 int main(void) {
+    int opcao; // opcao guarda a escolha de vizualização do user
     Ensaio ensaio = {0};
     Resumo resumo = {0};
 
@@ -47,6 +48,21 @@ int main(void) {
 
     carregarEnsaio(nome_arquivo, &ensaio);
 
+    printf("==========================================================");
+    printf("                              MENU                        ");
+    printf("==========================================================");
+    printf("           DIGITE A OPCAO QUE DESEJA VIZUALIZAR:          ");
+    printf("1  -  Mostrar o resumo do ensaio.");
+    printf("2  -  Listar as amostras classificadas como ATENÇÃO.");
+    printf("3  -  Listar as amostras classificadas como CRÍTICA.");
+    printf("4  -  Gerar o arquivo relatorio.txt.");
+    printf("0  -  Encerrar o programa.");
+    printf("==========================================================");
+    scanf("%d", &opcao);
+        switch (opcao){
+            case 1:
+            
+        }
 
     /* TODO: ler o nome do arquivo, carregar os dados e calcular o resumo. */
     /* TODO: implementar o menu com switch. */
