@@ -48,20 +48,20 @@ int main(void) {
 
     carregarEnsaio(nome_arquivo, &ensaio);
 
-    printf("==========================================================");
-    printf("                              MENU                        ");
-    printf("==========================================================");
-    printf("           DIGITE A OPCAO QUE DESEJA VIZUALIZAR:          ");
-    printf("1  -  Mostrar o resumo do ensaio.");
-    printf("2  -  Listar as amostras classificadas como ATENÇÃO.");
-    printf("3  -  Listar as amostras classificadas como CRÍTICA.");
-    printf("4  -  Gerar o arquivo relatorio.txt.");
-    printf("0  -  Encerrar o programa.");
-    printf("==========================================================");
+    printf("==========================================================\n");
+    printf("                              MENU                        \n");
+    printf("==========================================================\n");
+    printf("           DIGITE A OPCAO QUE DESEJA VIZUALIZAR:          \n");
+    printf("1  -  Mostrar o resumo do ensaio.\n");
+    printf("2  -  Listar as amostras classificadas como ATENÇÃO.\n");
+    printf("3  -  Listar as amostras classificadas como CRÍTICA.\n");
+    printf("4  -  Gerar o arquivo relatorio.txt.\n");
+    printf("0  -  Encerrar o programa.\n");
+    printf("==========================================================\n\n\n"); // Menu com switch
     scanf("%d", &opcao);
         switch (opcao){
             case 1:
-            
+            mostrarResumo(&ensaio, &resumo);
         }
 
     /* TODO: ler o nome do arquivo, carregar os dados e calcular o resumo. */
@@ -210,7 +210,33 @@ void calcularResumo(const Ensaio *ensaio, Resumo *resumo){
     resumo->contagem[0] = norm;
     resumo->contagem[1] = aten;
     resumo->contagem[2] = critic;
-    // Posicionanndo os valores na struct resumo. 
+    // Posicionando os valores na struct resumo. 
+}
+void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
+    printf("===== Resumo do ensaio %s =====\n\n", ensaio->maquina);
+
+    // imprime o nome da máquina a ser mostrado
+
+    printf("     Medias: \n");
+    printf("    Rotacao: %10.2f\n", resumo->medias[0]);
+    printf("Temperatura: %10.2f\n", resumo->medias[1]);
+    printf("   Vibracao: %10.2f\n\n", resumo->medias[2]); 
+    
+    // Imprime as médias.
+
+    printf("                     Extremos:\n");
+    printf("             %10s     ||    %10s\n", "Minimo:", "Maximo:");
+    printf("Rotacao:     %10.2f     ||    %10.2f\n", resumo->extremos[0][0], resumo->extremos[0][1]);
+    printf("Temperatura: %10.2f     ||    %10.2f\n", resumo->extremos[1][0], resumo->extremos[1][1]);
+    printf("Vibracao:    %10.2f     ||    %10.2f\n\n", resumo->extremos[2][0], resumo->extremos[2][1]); 
+
+    // imprime os máximos e mínimos das grandezas.
+    // Nesta parte eu usei alguns comandos puramente por estética.
+
+    printf("Contagem:\n");
+    printf("  Normal: %3d\n", resumo->contagem[0]);
+    printf(" Atencao: %3d\n", resumo->contagem[1]);
+    printf(" Critico: %3d\n", resumo->contagem[2]);
 }
 
 
