@@ -238,6 +238,9 @@ void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
     printf(" Atencao: %3d\n", resumo->contagem[1]);
     printf(" Critico: %3d\n", resumo->contagem[2]);
 }
+void listarAmostrasPorEstado(const Ensaio *ensaio, int estado){
+    
+}
 
 
        
