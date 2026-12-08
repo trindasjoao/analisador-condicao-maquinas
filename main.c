@@ -35,8 +35,7 @@ int classificarAmostra(const Amostra *a, const Ensaio *ensaio);
 void calcularResumo(const Ensaio *ensaio, Resumo *resumo);
 void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo);
 void listarAmostrasPorEstado(const Ensaio *ensaio, int estado);
-int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio,
-                   const Resumo *resumo);
+int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio, const Resumo *resumo);
 void liberarEnsaio(Ensaio *ensaio);
 
 int main(void) {
@@ -44,25 +43,68 @@ int main(void) {
     Ensaio ensaio = {0};
     Resumo resumo = {0};
 
-    char nome_arquivo[TAM_NOME] = "maquina.txt"; 
+    char nome_arquivo[TAM_NOME];
 
-    carregarEnsaio(nome_arquivo, &ensaio);
+    do{
+        
+        printf("Digite o nome do arquivo: ");
+        fgets(nome_arquivo, sizeof(nome_arquivo), stdin);
+        nome_arquivo[strcspn(nome_arquivo, "\n")] = '\0';
+                
+        if (nome_arquivo[0] == '\0'){
+            printf("\nNome vazio, tente novamente...\n");
+        }
+        else {
+            printf("\n\nCarregando arquivo...\n\n");
+            if (carregarEnsaio(nome_arquivo, &ensaio) == 0){
+                printf("\nNao foi possivel carregar arquivo %s. Verifique o nome e o formato por gentileza\n", nome_arquivo);
+            }
+        }
+    }while(ensaio.amostras == NULL);
+    
+    printf("\n\nArquivo carregado com sucesso!\t:)\n\n");
+    
+    do{
 
-    printf("==========================================================\n");
-    printf("                              MENU                        \n");
-    printf("==========================================================\n");
-    printf("           DIGITE A OPCAO QUE DESEJA VIZUALIZAR:          \n");
-    printf("1  -  Mostrar o resumo do ensaio.\n");
-    printf("2  -  Listar as amostras classificadas como ATENÇÃO.\n");
-    printf("3  -  Listar as amostras classificadas como CRÍTICA.\n");
-    printf("4  -  Gerar o arquivo relatorio.txt.\n");
-    printf("0  -  Encerrar o programa.\n");
-    printf("==========================================================\n\n\n"); // Menu com switch
-    scanf("%d", &opcao);
+        printf("\n\n==========================================================\n");
+        printf("                              MENU                        \n");
+        printf("==========================================================\n");
+        printf("           DIGITE A OPCAO QUE DESEJA VIZUALIZAR:          \n");
+        printf("1  -  Mostrar o resumo do ensaio.\n");
+        printf("2  -  Listar as amostras classificadas como ATENCAO.\n");
+        printf("3  -  Listar as amostras classificadas como CRITICA.\n");
+        printf("4  -  Gerar o arquivo relatorio.txt.\n");
+        printf("0  -  Encerrar o programa.\n");
+        printf("==========================================================\n\n\n"); // Menu com switch
+        printf("Digite a opcao desejada: ");
+        
+        scanf("%d", &opcao);
+        
         switch (opcao){
             case 1:
-            mostrarResumo(&ensaio, &resumo);
+                calcularResumo(&ensaio, &resumo);
+                printf("Mostrando resumo...\n");
+                mostrarResumo(&ensaio, &resumo);
+                break;
+            case 2:
+                printf("Listando amostras ATENCAO...\n");
+                listarAmostrasPorEstado(&ensaio, ATENCAO);
+                break;
+            case 3: 
+                printf("Listando amostras CRITICA...\n");
+                listarAmostrasPorEstado(&ensaio, CRITICA);
+                break;
+            case 4: 
+                printf("Gerando relatorio...\n");
+                break;
+            case 0: 
+                printf("\nFinalizando programa...\n");
+                break;
+            default: 
+                printf("\nSelecione uma opcao valida\n");
         }
+    }while (opcao != 0);    
+    
 
     /* TODO: ler o nome do arquivo, carregar os dados e calcular o resumo. */
     /* TODO: implementar o menu com switch. */
@@ -121,110 +163,96 @@ int carregarEnsaio(const char *nomeArquivo, Ensaio *ensaio){
     return 1;
 
 }
-int classificarAmostra(const Amostra *a, const Ensaio *ensaio){
-    float rot;
+int classificarAmostra(const Amostra *amostra, const Ensaio *ensaio){
+    float rot = 0.0f;
     float temp;
     float vib;
 
-    rot =(a-> rpm - ensaio-> rpmNominal) / ensaio-> rpmNominal * 100;  //calcula o desvio de rotação.
-    temp = 0.9 * (ensaio-> tempLimite); //adiquirindo valores para as comparações de 90% da temperatura limite
-    vib = 0.8 *( ensaio -> vibLimite);  // 80% da vibração limite
+    rot = ((amostra->rpm - ensaio->rpmNominal) / ensaio->rpmNominal) * 100;  //calcula o desvio de rotação.
+    temp = 0.9 * (ensaio->tempLimite); //adiquirindo valores para as comparações de 90% da temperatura limite
+    vib = 0.8 * (ensaio ->vibLimite);  // 80% da vibração limite
 
-        if(a-> temperatura >= ensaio-> tempLimite || a ->vibracao >= ensaio->vibLimite || rot >= 10 || rot <= -10){
-        return 2;
+        if(amostra-> temperatura >= ensaio-> tempLimite || amostra ->vibracao >= ensaio->vibLimite || rot >= 10 || rot <= -10){
+            return CRITICA; 
+        }
+        else if (amostra->temperatura >= temp || amostra->vibracao >= vib || rot >= 5 || rot <= -5){
+            return ATENCAO;
+        }
+        else   {
+            return NORMAL;
+        }
         
-        }else{
-        if( a-> temperatura >= temp || a-> vibracao >= vib || rot >= 5 || rot <= -5){
-            return 1;
-        }else{
-            return 0;
-        }
-        }
 } // Comparando os dados que estão na struct amostra com os dados da struct ensaio
 
 void calcularResumo(const Ensaio *ensaio, Resumo *resumo){
-     if(ensaio-> quantidade <= 0){
-            printf("Não é possível gerar resumo.");
-            return;
-        }//Averiguando se a quantidade for negativa ou nula
+    
+    if(ensaio == NULL || ensaio->quantidade <= 0 || resumo == NULL || ensaio->amostras == NULL){
+        printf("Não é possível gerar resumo.");
+        return;
+    }//Averiguando se a quantidade for negativa ou nula
 
-    float temp = 0,tempm = 0;
-    float tempmin = ensaio->amostras[0].temperatura; //Inicializando o primeiro valor das amostras para comparar com as seguintes
-    float tempmax = ensaio->amostras[0].temperatura;
-    float rot = 0, rotm = 0;
-    float rotmin = ensaio->amostras[0].rpm;
-    float rotmax = ensaio->amostras[0].rpm;
-    float vib = 0, vibm = 0;
-    float vibmin = ensaio->amostras[0].vibracao;
-    float vibmax = ensaio->amostras[0].vibracao;
-    int norm = 0, aten = 0, critic = 0;
+    resumo->extremos[0][0] = ensaio->amostras[0].rpm;
+    resumo->extremos[0][1] = ensaio->amostras[0].rpm;
+    resumo->extremos[1][0] = ensaio->amostras[0].temperatura;
+    resumo->extremos[1][1] = ensaio->amostras[0].temperatura;
+    resumo->extremos[2][0] = ensaio->amostras[0].vibracao;
+    resumo->extremos[2][1] = ensaio->amostras[0].vibracao;
+    
 
-        for(int i = 0; i< ensaio->quantidade; i++ ){
-            int classe = classificarAmostra(&ensaio->amostras[i],ensaio);
-            rot += ensaio->amostras[i].rpm;
+    for(int i = 0; i < ensaio->quantidade; i++){ 
+        int classe = classificarAmostra(&ensaio->amostras[i], ensaio);
+        
+        resumo->medias[0] += ensaio->amostras[i].rpm;
+        resumo->medias[1] += ensaio->amostras[i].temperatura;
+        resumo->medias[2] += ensaio->amostras[i].vibracao;
 
-                if(rotmin >= ensaio->amostras[i].rpm){
-                    rotmin = ensaio->amostras[i].rpm;
-                }
-                if(rotmax <= ensaio->amostras[i].rpm){
-                    rotmax = ensaio->amostras[i].rpm;
-                }
-            temp += ensaio->amostras[i].temperatura;
-                 if(tempmin >= ensaio->amostras[i].temperatura){
-                    tempmin = ensaio->amostras[i].temperatura;
-                }
-                if(tempmax <= ensaio->amostras[i].temperatura){
-                    tempmax = ensaio->amostras[i].temperatura;
-                }
-            vib += ensaio->amostras[i].vibracao;
-            if(vibmin >= ensaio->amostras[i].vibracao){
-                    vibmin = ensaio->amostras[i].vibracao;
-                }
-                if(vibmax <= ensaio->amostras[i].vibracao){
-                    vibmax = ensaio->amostras[i].vibracao;
-                }
-            if(classe == 0){
-                norm++;
-            }else{
-                if(classe == 1){
-                    aten++;
-                }else{
-                    critic++;
-                }
-            }
-                } //Somatório de todos os dados e aquisição de pontos extremos.
-           
-            rotm = rot/ensaio->quantidade;
-            tempm = temp/ensaio->quantidade;
-            vibm = vib/ensaio->quantidade;
-            // Aquisição das médias
-    resumo->medias[0]= rotm;
-    resumo->medias[1]= tempm;
-    resumo->medias[2]= vibm;
-    resumo->extremos[0][0] = rotmax;
-    resumo->extremos[0][1] = rotmin;
-    resumo->extremos[1][0] = tempmax;
-    resumo->extremos[1][1] = tempmin;
-    resumo->extremos[2][0] = vibmax;
-    resumo->extremos[2][1] = vibmin;
-    resumo->contagem[0] = norm;
-    resumo->contagem[1] = aten;
-    resumo->contagem[2] = critic;
-    // Posicionando os valores na struct resumo. 
+        if (ensaio->amostras[i].rpm < resumo->extremos[0][0]){
+            resumo->extremos[0][0] = ensaio->amostras[i].rpm; 
+        }
+        
+        if (ensaio->amostras[i].rpm > resumo->extremos[0][1]){
+            resumo->extremos[0][1] = ensaio->amostras[i].rpm; 
+        }
+        
+        if (ensaio->amostras[i].temperatura < resumo->extremos[1][0]){
+            resumo->extremos[1][0] = ensaio->amostras[i].temperatura; 
+        }
+        
+        if (ensaio->amostras[i].temperatura > resumo->extremos[1][1]){
+            resumo->extremos[1][1] = ensaio->amostras[i].temperatura; 
+        }
+        
+        if (ensaio->amostras[i].vibracao < resumo->extremos[2][0]){
+            resumo->extremos[2][0] = ensaio->amostras[i].vibracao; 
+        }
+        
+        if (ensaio->amostras[i].vibracao > resumo->extremos[2][1]){
+            resumo->extremos[2][1] = ensaio->amostras[i].vibracao; 
+        }
+
+        if (classe == NORMAL || classe == ATENCAO || classe == CRITICA) {
+            resumo->contagem[classe]++;
+        }
+    }
+    
+    resumo->medias[0] /= (float)ensaio->quantidade;
+    resumo->medias[1] /= (float)ensaio->quantidade;
+    resumo->medias[2] /= (float)ensaio->quantidade;
+
 }
 void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
     printf("===== Resumo do ensaio %s =====\n\n", ensaio->maquina);
 
     // imprime o nome da máquina a ser mostrado
 
-    printf("     Medias: \n");
+    printf("     MEDIAS \n");
     printf("    Rotacao: %10.2f\n", resumo->medias[0]);
     printf("Temperatura: %10.2f\n", resumo->medias[1]);
     printf("   Vibracao: %10.2f\n\n", resumo->medias[2]); 
     
     // Imprime as médias.
 
-    printf("                     Extremos:\n");
+    printf("                    EXTREMOS\n");
     printf("             %10s     ||    %10s\n", "Minimo:", "Maximo:");
     printf("Rotacao:     %10.2f     ||    %10.2f\n", resumo->extremos[0][0], resumo->extremos[0][1]);
     printf("Temperatura: %10.2f     ||    %10.2f\n", resumo->extremos[1][0], resumo->extremos[1][1]);
@@ -233,7 +261,7 @@ void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
     // imprime os máximos e mínimos das grandezas.
     // Nesta parte eu usei alguns comandos puramente por estética.
 
-    printf("Contagem:\n");
+    printf("CONTAGEM\n");
     printf("  Normal: %3d\n", resumo->contagem[0]);
     printf(" Atencao: %3d\n", resumo->contagem[1]);
     printf(" Critico: %3d\n", resumo->contagem[2]);
