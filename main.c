@@ -301,56 +301,61 @@ int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio, const Resumo *
     if (ensaio == NULL || resumo == NULL || ensaio->amostras == NULL || ensaio->quantidade <= 0){
         printf("\nFaltam dados para relatorio, erro!\n");
         return;
+        // teste caso não haja dados associados aas variáveis.
     }
 
     FILE *arq = fopen(nomeArquivo, "w");
+    //abrindo o arquivo para escrita e apagando oq havia dentro.
 
     if (arq == NULL) {
         printf("\nErro de abertura arq...\n");
         return;
+        //teste de segurança caso o arquivo não abra, evitando problemas.
     }
 
     float percentual = ((float)resumo->contagem[CRITICA] / (float)ensaio->quantidade) * 100.0f;
+    //cálculo percentual de máquinas em estado crítico. 
 
     fprintf(arq, "RELATORIO DE CONDICAO DA MAQUINA\n");
     fprintf(arq, "Maquina: %s\n", ensaio->maquina);
     fprintf(arq, "Numero de amostras: %d\n", ensaio->quantidade);
     fprintf(arq, "Limites: RPM nominal = %.2f; temperatura = %.2f; vibracao = %.2f\n\n", ensaio->rpmNominal, ensaio->tempLimite, ensaio->vibLimite);
+    //apresentando os dados da máquina.
 
     fprintf(arq, "MEDIAS\n");
     fprintf(arq, "RPM: %.2f\n", resumo->medias[0]);
     fprintf(arq, "Temperatura: %.2f\n", resumo->medias[1]);
     fprintf(arq, "Vibracao: %.2f\n\n", resumo->medias[2]);
+    //apresentando os valores das médias calculado na função calcular_resumo.
 
     fprintf(arq, "EXTREMOS (minimo / maximo)\n");
     fprintf(arq, "RPM: %.2f / %.2f\n", resumo->extremos[0][0], resumo->extremos[0][1]);
     fprintf(arq, "Temperatura: %.2f / %.2f\n", resumo->extremos[1][0], resumo->extremos[1][1]);
     fprintf(arq, "Vibracao: %.2f / %.2f\n\n", resumo->extremos[2][0], resumo->extremos[2][1]);
+    //apresentando os valores máximos e minimos de cada variável.
 
     fprintf(arq, "CLASSIFICACAO\n");
     fprintf(arq, "NORMAL: %d\n", resumo->contagem[NORMAL]);
     fprintf(arq, "ATENCAO: %d\n", resumo->contagem[ATENCAO]);
     fprintf(arq, "CRITICA: %d\n", resumo->contagem[CRITICA]);
     fprintf(arq, "Percentual de amostras criticas: %.2f%%\n", percentual);
+    //apresentando a quantidade de ensaios em cada situação.
 
     fclose(arq);
     printf("Relatorio gerado em '%s'.\n", nomeArquivo);
+    //fechando o arquivo.
 }
 
 void liberarEnsaio(Ensaio *ensaio){
     if (ensaio == NULL) {
         return;
+        //verificando se possui dados no ensaio.
     }
 
     free(ensaio->amostras);
     ensaio->amostras = NULL;
     ensaio->quantidade = 0;
+    //liberando a mémoria alocada no começo do código.
 
     printf("\n\nMemoria liberada com sucesso :)\n\n");
 }
-
-
-       
-
-
-
