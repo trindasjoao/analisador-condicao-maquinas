@@ -96,6 +96,7 @@ int main(void) {
                 break;
             case 4: 
                 printf("Gerando relatorio...\n");
+                gerarRelatorio("relatorio.txt", &ensaio, &resumo);
                 break;
             case 0: 
                 printf("\nFinalizando programa...\n");
@@ -105,13 +106,8 @@ int main(void) {
         }
     }while (opcao != 0);    
     
+    liberarEnsaio(&ensaio);
 
-    /* TODO: ler o nome do arquivo, carregar os dados e calcular o resumo. */
-    /* TODO: implementar o menu com switch. */
-    /* TODO: liberar a memoria antes de encerrar. */
-
-    (void)ensaio;
-    (void)resumo;
     return 0;
 }
 
@@ -267,7 +263,90 @@ void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
     printf(" Critico: %3d\n", resumo->contagem[2]);
 }
 void listarAmostrasPorEstado(const Ensaio *ensaio, int estado){
-    
+    if (ensaio == NULL || ensaio->amostras == NULL || ensaio->quantidade <= 0) {
+        printf("\nNao da para carregar nada!\n");
+        return;
+    }
+
+    int auxiliar = 0;
+
+    printf("\n\n\t\tCLASSIFICANDO AMOSTRAS");
+
+    if (estado == ATENCAO){
+        printf(" ATENCAO\n\n");
+    }
+    else {
+        printf("CRITICAS\n\n");
+    }
+
+    for (int i = 0; i < ensaio->quantidade; i++) {
+        if (classificarAmostra(&ensaio->amostras[i], ensaio) == estado){
+            printf("\nAmostra: %d\tTempo %.2f\nRMP: %.2f\tTemp: %.2f\nVib: %.2f\n",
+                    i+1,
+                    ensaio->amostras[i].tempo,
+                    ensaio->amostras[i].rpm,
+                    ensaio->amostras[i].temperatura,
+                    ensaio->amostras[i].vibracao);   
+                    auxiliar++;
+                }   
+    }
+
+    if (auxiliar == 0){
+        printf("\nNao foram encontradas nenhuma amostra nesse estado!\n");
+    }
+}
+
+int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio, const Resumo *resumo){
+
+    if (ensaio == NULL || resumo == NULL || ensaio->amostras == NULL || ensaio->quantidade <= 0){
+        printf("\nFaltam dados para relatorio, erro!\n");
+        return;
+    }
+
+    FILE *arq = fopen(nomeArquivo, "w");
+
+    if (arq == NULL) {
+        printf("\nErro de abertura arq...\n");
+        return;
+    }
+
+    float percentual = ((float)resumo->contagem[CRITICA] / (float)ensaio->quantidade) * 100.0f;
+
+    fprintf(arq, "RELATORIO DE CONDICAO DA MAQUINA\n");
+    fprintf(arq, "Maquina: %s\n", ensaio->maquina);
+    fprintf(arq, "Numero de amostras: %d\n", ensaio->quantidade);
+    fprintf(arq, "Limites: RPM nominal = %.2f; temperatura = %.2f; vibracao = %.2f\n\n", ensaio->rpmNominal, ensaio->tempLimite, ensaio->vibLimite);
+
+    fprintf(arq, "MEDIAS\n");
+    fprintf(arq, "RPM: %.2f\n", resumo->medias[0]);
+    fprintf(arq, "Temperatura: %.2f\n", resumo->medias[1]);
+    fprintf(arq, "Vibracao: %.2f\n\n", resumo->medias[2]);
+
+    fprintf(arq, "EXTREMOS (minimo / maximo)\n");
+    fprintf(arq, "RPM: %.2f / %.2f\n", resumo->extremos[0][0], resumo->extremos[0][1]);
+    fprintf(arq, "Temperatura: %.2f / %.2f\n", resumo->extremos[1][0], resumo->extremos[1][1]);
+    fprintf(arq, "Vibracao: %.2f / %.2f\n\n", resumo->extremos[2][0], resumo->extremos[2][1]);
+
+    fprintf(arq, "CLASSIFICACAO\n");
+    fprintf(arq, "NORMAL: %d\n", resumo->contagem[NORMAL]);
+    fprintf(arq, "ATENCAO: %d\n", resumo->contagem[ATENCAO]);
+    fprintf(arq, "CRITICA: %d\n", resumo->contagem[CRITICA]);
+    fprintf(arq, "Percentual de amostras criticas: %.2f%%\n", percentual);
+
+    fclose(arq);
+    printf("Relatorio gerado em '%s'.\n", nomeArquivo);
+}
+
+void liberarEnsaio(Ensaio *ensaio){
+    if (ensaio == NULL) {
+        return;
+    }
+
+    free(ensaio->amostras);
+    ensaio->amostras = NULL;
+    ensaio->quantidade = 0;
+
+    printf("\n\nMemoria liberada com sucesso :)\n\n");
 }
 
 

@@ -1,0 +1,20 @@
+RELATORIO DE CONDICAO DA MAQUINA
+Maquina: Motor_Eletrico_07
+Numero de amostras: 38
+Limites: RPM nominal = 3600.00; temperatura = 92.00; vibracao = 5.50
+
+MEDIAS
+RPM: 3581.12
+Temperatura: 74.25
+Vibracao: 3.11
+
+EXTREMOS (minimo / maximo)
+RPM: 3168.00 / 3852.00
+Temperatura: 63.29 / 98.83
+Vibracao: 2.11 / 5.80
+
+CLASSIFICACAO
+NORMAL: 29
+ATENCAO: 5
+CRITICA: 4
+Percentual de amostras criticas: 10.53%
