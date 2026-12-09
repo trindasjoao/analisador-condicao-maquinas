@@ -194,7 +194,7 @@ void calcularResumo(const Ensaio *ensaio, Resumo *resumo){
     resumo->extremos[2][0] = ensaio->amostras[0].vibracao;
     resumo->extremos[2][1] = ensaio->amostras[0].vibracao;
     
-
+    //fazendo comparações
     for(int i = 0; i < ensaio->quantidade; i++){ 
         int classe = classificarAmostra(&ensaio->amostras[i], ensaio);
         
@@ -266,7 +266,7 @@ void listarAmostrasPorEstado(const Ensaio *ensaio, int estado){
     if (ensaio == NULL || ensaio->amostras == NULL || ensaio->quantidade <= 0) {
         printf("\nNao da para carregar nada!\n");
         return;
-    }
+    } //verificação se tá tudo alocado
 
     int auxiliar = 0;
 
